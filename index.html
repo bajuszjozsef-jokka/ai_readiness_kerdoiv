@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vállalati Folyamat Audit – RG-STÚDIÓ</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#E8650A;
+  --orange-dark:#B84D06;
+  --orange-light:#FFF0E6;
+  --dark:#1A1A1A;
+  --gray:#555;
+  --light:#F5F5F3;
+  --white:#FFFFFF;
+  --border:#E0DDD8;
+  --green:#2e7d32;
+}
+body{font-family:'Open Sans',sans-serif;color:var(--dark);background:var(--light);min-height:100vh}
+input,button{font-family:inherit}
+.hidden{display:none!important}
+
+header{background:var(--dark);padding:16px 28px;display:flex;align-items:center;justify-content:space-between}
+.logo{color:var(--white);font-size:1.1rem;font-weight:800}
+.logo span{color:var(--orange)}
+.header-sub{color:#888;font-size:.8rem}
+
+.hero{background:linear-gradient(135deg,var(--dark) 0%,#2a2a2a 100%);padding:50px 24px;text-align:center;color:var(--white)}
+.hero-badge{display:inline-block;background:var(--orange);color:var(--white);font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:5px 16px;border-radius:20px;margin-bottom:18px}
+.hero h1{font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:800;margin-bottom:12px;line-height:1.2}
+.hero h1 span{color:var(--orange)}
+.hero p{font-size:.95rem;color:#aaa;max-width:560px;margin:0 auto;line-height:1.7}
+.hero-stats{display:flex;justify-content:center;gap:32px;margin-top:28px;flex-wrap:wrap}
+.hero-stat strong{display:block;font-size:1.6rem;font-weight:800;color:var(--orange)}
+.hero-stat span{font-size:.78rem;color:#888}
+
+.progress-wrap{max-width:680px;margin:32px auto 0;padding:0 20px}
+.progress-info{display:flex;justify-content:space-between;font-size:.8rem;color:#888;margin-bottom:8px}
+.progress-bar-bg{background:#ddd;border-radius:4px;height:6px}
+.progress-bar-fill{background:var(--orange);height:6px;border-radius:4px;transition:width .4s}
+
+.form-wrap{max-width:680px;margin:32px auto 60px;padding:0 20px}
+
+.step{display:none}
+.step.active{display:block;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.step-card{background:var(--white);border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,.08);overflow:hidden}
+.step-header{background:var(--orange);padding:20px 28px}
+.step-num{font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:6px}
+.step-header h2{font-size:1.05rem;font-weight:700;color:var(--white);line-height:1.4}
+.step-header p{font-size:.82rem;color:rgba(255,255,255,.8);margin-top:6px}
+.step-body{padding:28px}
+
+.options-grid{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;background:var(--light);border:2px solid var(--border);border-radius:8px;padding:12px 16px;cursor:pointer;transition:all .15s;user-select:none}
+.opt:hover,.opt.selected{border-color:var(--orange);background:var(--orange-light)}
+.opt input{width:18px;height:18px;accent-color:var(--orange);flex-shrink:0}
+.opt-label{font-size:.9rem}
+
+.radio-grid{display:flex;flex-direction:column;gap:10px}
+.radio-opt{display:flex;align-items:center;gap:12px;background:var(--light);border:2px solid var(--border);border-radius:8px;padding:12px 16px;cursor:pointer;transition:all .15s}
+.radio-opt:hover,.radio-opt.selected{border-color:var(--orange);background:var(--orange-light)}
+.radio-opt input{width:18px;height:18px;accent-color:var(--orange);flex-shrink:0}
+
+.scale-wrap{margin-top:8px}
+.scale-labels{display:flex;justify-content:space-between;font-size:.75rem;color:var(--gray);margin-bottom:10px}
+.scale-btns{display:flex;gap:8px}
+.scale-btn{flex:1;background:var(--light);border:2px solid var(--border);border-radius:7px;padding:10px 4px;text-align:center;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .15s;color:var(--gray)}
+.scale-btn:hover,.scale-btn.active{border-color:var(--orange);background:var(--orange-light);color:var(--orange-dark)}
+
+.time-btns{display:flex;gap:8px;flex-wrap:wrap}
+.time-btn{flex:1;min-width:80px;background:var(--light);border:2px solid var(--border);border-radius:7px;padding:12px 8px;text-align:center;font-size:.85rem;cursor:pointer;transition:all .15s;color:var(--gray)}
+.time-btn:hover,.time-btn.active{border-color:var(--orange);background:var(--orange-light);color:var(--orange-dark);font-weight:700}
+
+.cost-preview{background:var(--light);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:.82rem;color:var(--gray);text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center}
+.cost-preview strong{color:var(--orange-dark);font-size:1rem}
+
+.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.step-counter{font-size:.8rem;color:var(--gray)}
+.btn-next{background:var(--orange);color:var(--white);border:none;padding:11px 26px;border-radius:7px;font-size:.9rem;font-weight:700;cursor:pointer;transition:background .2s}
+.btn-next:hover{background:var(--orange-dark)}
+.btn-back{background:none;border:1px solid var(--border);color:var(--gray);padding:10px 18px;border-radius:7px;font-size:.85rem;cursor:pointer}
+.btn-back:disabled{opacity:.3;cursor:default}
+
+.input-group{margin-bottom:16px}
+.input-group label{display:block;font-size:.85rem;font-weight:700;color:var(--dark);margin-bottom:6px}
+.input-group input{width:100%;border:2px solid var(--border);border-radius:7px;padding:11px 14px;font-size:.9rem;outline:none;transition:border .15s}
+.input-group input:focus{border-color:var(--orange)}
+.input-hint{font-size:.78rem;color:var(--gray);margin-top:4px}
+
+.loading{display:none;text-align:center;padding:60px 20px}
+.spinner{width:44px;height:44px;border:4px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.result-card{background:var(--white);border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,.08);overflow:hidden;display:none}
+.result-header{background:var(--dark);padding:32px;text-align:center;color:var(--white)}
+.result-header h2{font-size:1.4rem;font-weight:800;margin-bottom:8px}
+.result-header p{font-size:.88rem;color:#aaa}
+.result-body{padding:28px}
+
+.cost-box{background:linear-gradient(135deg,#fff5f0,#ffe8d6);border:2px solid var(--orange);border-radius:12px;padding:24px;text-align:center;margin-bottom:24px}
+.cost-box h3{font-size:1rem;color:var(--gray);margin-bottom:8px}
+.cost-big{font-size:2.2rem;font-weight:800;color:var(--orange-dark);margin-bottom:4px}
+.cost-sub{font-size:.82rem;color:var(--gray)}
+.cost-breakdown{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.cost-item{background:var(--white);border-radius:8px;padding:10px 16px;text-align:center;flex:1;min-width:100px}
+.cost-item strong{display:block;font-size:1rem;font-weight:800;color:var(--orange-dark)}
+.cost-item span{font-size:.75rem;color:var(--gray)}
+
+.areas-title{font-size:.95rem;font-weight:700;color:var(--dark);margin-bottom:12px}
+.area-item{background:var(--light);border-left:3px solid var(--orange);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:10px}
+.area-item.secondary{border-color:#f39c12}
+.area-item h4{font-size:.88rem;font-weight:700;margin-bottom:4px}
+.area-item p{font-size:.82rem;color:var(--gray);line-height:1.5}
+
+.result-divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+
+.cta-box{background:var(--dark);border-radius:10px;padding:20px 24px;text-align:center;color:var(--white)}
+.cta-box h3{font-size:1rem;font-weight:700;margin-bottom:8px}
+.cta-box p{font-size:.83rem;color:#aaa;line-height:1.6;margin-bottom:16px}
+.cta-box a{display:inline-block;background:var(--orange);color:var(--white);text-decoration:none;padding:11px 24px;border-radius:7px;font-weight:700;font-size:.88rem}
+
+.no-issue-box{background:#f0faf0;border:2px solid #a5d6a7;border-radius:10px;padding:20px 24px;text-align:center;margin-bottom:20px}
+.no-issue-box h3{font-size:1rem;font-weight:700;color:var(--green);margin-bottom:8px}
+.no-issue-box p{font-size:.85rem;color:var(--gray);line-height:1.6}
+
+footer{background:var(--dark);color:#666;text-align:center;padding:20px;font-size:.78rem}
+footer a{color:#888;text-decoration:none}
+footer span{color:var(--orange)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">RG-<span>STÚDIÓ</span></div>
+  <div class="header-sub">Vállalati Folyamat Audit</div>
+</header>
+
+<div class="hero">
+  <div class="hero-badge">📋 Ingyenes felmérés</div>
+  <h1>Mennyibe kerül valójában<br>a <span>nem hatékony</span> munkavégzés?</h1>
+  <p>8 perces felmérés, amely megmutatja hol pazarolja a legtöbb időt a csapatod – és mit ér ez forintban évente.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>~8 perc</strong><span>kitöltési idő</span></div>
+    <div class="hero-stat"><strong>100%</strong><span>ingyenes</span></div>
+    <div class="hero-stat"><strong>Azonnali</strong><span>eredmény</span></div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progressText">1. kérdés / 12</span>
+    <span id="progressPct">8%</span>
+  </div>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:8%"></div></div>
+</div>
+
+<div class="form-wrap">
+
+  <!-- Q1 -->
+  <div class="step active" id="step1">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">1. kérdés</div>
+        <h2>Milyen digitális eszközöket és platformokat használtok a napi munkában?</h2>
+        <p>Jelöld be az összeset ami igaz!</p>
+      </div>
+      <div class="step-body">
+        <div class="options-grid" id="q1opts">
+          <label class="opt"><input type="checkbox" value="Gmail / Google Workspace"><span class="opt-label">📧 Gmail / Google Workspace</span></label>
+          <label class="opt"><input type="checkbox" value="Microsoft Outlook / Office 365"><span class="opt-label">📨 Microsoft Outlook / Office 365</span></label>
+          <label class="opt"><input type="checkbox" value="Google Sheets / Excel"><span class="opt-label">📊 Google Sheets / Excel</span></label>
+          <label class="opt"><input type="checkbox" value="CRM rendszer (pl. HubSpot, Salesforce)"><span class="opt-label">🤝 CRM rendszer (pl. HubSpot, Salesforce)</span></label>
+          <label class="opt"><input type="checkbox" value="Webshop (WooCommerce, Shoprenter, Unas)"><span class="opt-label">🛒 Webshop (WooCommerce, Shoprenter, Unas)</span></label>
+          <label class="opt"><input type="checkbox" value="Facebook / Instagram"><span class="opt-label">📱 Facebook / Instagram</span></label>
+          <label class="opt"><input type="checkbox" value="Google Ads / Meta Ads"><span class="opt-label">📣 Google Ads / Meta Ads</span></label>
+          <label class="opt"><input type="checkbox" value="Számlázó program (Billingo, Számlázz.hu)"><span class="opt-label">🧾 Számlázó program (Billingo, Számlázz.hu)</span></label>
+          <label class="opt"><input type="checkbox" value="Slack / Teams"><span class="opt-label">💬 Slack / Teams</span></label>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" disabled>← Vissza</button>
+          <span class="step-counter">1 / 12</span>
+          <button class="btn-next" onclick="goNext(1,2)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="step" id="step2">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">2. kérdés</div>
+        <h2>Összességében mennyire vagy elégedett a jelenlegi munkafolyamataitokkal?</h2>
+        <p>1 = egyáltalán nem elégedett, 5 = teljesen elégedett</p>
+      </div>
+      <div class="step-body">
+        <div class="scale-wrap">
+          <div class="scale-labels"><span>😤 Egyáltalán nem</span><span>😊 Teljesen elégedett</span></div>
+          <div class="scale-btns" id="q2scale">
+            <div class="scale-btn" onclick="selectScale(this,'q2','1')">1</div>
+            <div class="scale-btn" onclick="selectScale(this,'q2','2')">2</div>
+            <div class="scale-btn" onclick="selectScale(this,'q2','3')">3</div>
+            <div class="scale-btn" onclick="selectScale(this,'q2','4')">4</div>
+            <div class="scale-btn" onclick="selectScale(this,'q2','5')">5</div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(2,1)">← Vissza</button>
+          <span class="step-counter">2 / 12</span>
+          <button class="btn-next" onclick="goNext(2,3)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="step" id="step3">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">3. kérdés</div>
+        <h2>Mi akadályozza leginkább a hatékonyabb munkavégzést?</h2>
+        <p>Válaszd ki a leginkább jellemzőt.</p>
+      </div>
+      <div class="step-body">
+        <div class="radio-grid">
+          <label class="radio-opt"><input type="radio" name="q3" value="Sok az ismétlődő, manuális feladat"><span class="opt-label">🔁 Sok az ismétlődő, manuális feladat</span></label>
+          <label class="radio-opt"><input type="radio" name="q3" value="Hiányzik az átláthatóság a folyamatokban"><span class="opt-label">🔍 Hiányzik az átláthatóság a folyamatokban</span></label>
+          <label class="radio-opt"><input type="radio" name="q3" value="Túl sok idő megy el kommunikációra"><span class="opt-label">💬 Túl sok idő megy el kommunikációra</span></label>
+          <label class="radio-opt"><input type="radio" name="q3" value="Nehéz pontos adatokat és riportokat készíteni"><span class="opt-label">📊 Nehéz pontos adatokat és riportokat készíteni</span></label>
+          <label class="radio-opt"><input type="radio" name="q3" value="Jelenleg nem látunk kritikus problémát"><span class="opt-label">✅ Jelenleg nem látunk kritikus problémát</span></label>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(3,2)">← Vissza</button>
+          <span class="step-counter">3 / 12</span>
+          <button class="btn-next" onclick="goNext(3,4)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 Értékesítés -->
+  <div class="step" id="step4">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">4. kérdés</div>
+        <h2>Értékesítés & kommunikáció</h2>
+        <p>Heti hány órát tölt a csapat ajánlatok összeállításával, üzleti emailek megírásával?</p>
+      </div>
+      <div class="step-body">
+        <div class="time-btns" id="q4t">
+          <div class="time-btn" onclick="selectTime(this,'q4','0–2 óra',0)">0–2 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q4','3–5 óra',4)">3–5 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q4','6–10 óra',8)">6–10 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q4','10+ óra',13)">10+ óra</div>
+        </div>
+        <div class="cost-preview" id="q4cost">Válassz egy lehetőséget</div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(4,3)">← Vissza</button>
+          <span class="step-counter">4 / 12</span>
+          <button class="btn-next" onclick="goNext(4,5)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 Ügyfélszolgálat -->
+  <div class="step" id="step5">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">5. kérdés</div>
+        <h2>Ügyfélszolgálat & kapcsolattartás</h2>
+        <p>Heti hány órát vesz el az ügyfélkérdések megválaszolása, reklamációkezelés?</p>
+      </div>
+      <div class="step-body">
+        <div class="time-btns" id="q5t">
+          <div class="time-btn" onclick="selectTime(this,'q5','0–2 óra',0)">0–2 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q5','3–5 óra',4)">3–5 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q5','6–10 óra',8)">6–10 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q5','10+ óra',13)">10+ óra</div>
+        </div>
+        <div class="cost-preview" id="q5cost">Válassz egy lehetőséget</div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(5,4)">← Vissza</button>
+          <span class="step-counter">5 / 12</span>
+          <button class="btn-next" onclick="goNext(5,6)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 Marketing -->
+  <div class="step" id="step6">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">6. kérdés</div>
+        <h2>Marketing & tartalom</h2>
+        <p>Heti hány órát fordít a csapat hirdetési szövegek, posztok és tartalmak készítésére?</p>
+      </div>
+      <div class="step-body">
+        <div class="time-btns" id="q6t">
+          <div class="time-btn" onclick="selectTime(this,'q6','0–2 óra',0)">0–2 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q6','3–5 óra',4)">3–5 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q6','6–10 óra',8)">6–10 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q6','10+ óra',13)">10+ óra</div>
+        </div>
+        <div class="cost-preview" id="q6cost">Válassz egy lehetőséget</div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(6,5)">← Vissza</button>
+          <span class="step-counter">6 / 12</span>
+          <button class="btn-next" onclick="goNext(6,7)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 Adminisztráció -->
+  <div class="step" id="step7">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">7. kérdés</div>
+        <h2>Adminisztráció & adatrögzítés</h2>
+        <p>Heti hány órát tölt a csapat ismétlődő adminisztrációs feladatokkal?</p>
+      </div>
+      <div class="step-body">
+        <div class="time-btns" id="q7t">
+          <div class="time-btn" onclick="selectTime(this,'q7','0–2 óra',0)">0–2 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q7','3–5 óra',4)">3–5 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q7','6–10 óra',8)">6–10 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q7','10+ óra',13)">10+ óra</div>
+        </div>
+        <div class="cost-preview" id="q7cost">Válassz egy lehetőséget</div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(7,6)">← Vissza</button>
+          <span class="step-counter">7 / 12</span>
+          <button class="btn-next" onclick="goNext(7,8)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q8 Riportálás -->
+  <div class="step" id="step8">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">8. kérdés</div>
+        <h2>Riportálás & adatelemzés</h2>
+        <p>Heti hány órát vesz el az adatok összegyűjtése és riportok összeállítása?</p>
+      </div>
+      <div class="step-body">
+        <div class="time-btns" id="q8t">
+          <div class="time-btn" onclick="selectTime(this,'q8','0–2 óra',0)">0–2 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q8','3–5 óra',4)">3–5 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q8','6–10 óra',8)">6–10 óra</div>
+          <div class="time-btn" onclick="selectTime(this,'q8','10+ óra',13)">10+ óra</div>
+        </div>
+        <div class="cost-preview" id="q8cost">Válassz egy lehetőséget</div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(8,7)">← Vissza</button>
+          <span class="step-counter">8 / 12</span>
+          <button class="btn-next" onclick="goNext(8,9)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 Növekedés -->
+  <div class="step" id="step9">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">9. kérdés</div>
+        <h2>Terveztek növekedést a következő 12 hónapban?</h2>
+      </div>
+      <div class="step-body">
+        <div class="radio-grid">
+          <label class="radio-opt"><input type="radio" name="q9" value="Igen, aktívan terjeszkedünk"><span class="opt-label">🚀 Igen, aktívan terjeszkedünk</span></label>
+          <label class="radio-opt"><input type="radio" name="q9" value="Igen, de óvatosan – stabilitás az elsődleges"><span class="opt-label">📈 Igen, de óvatosan – stabilitás az elsődleges</span></label>
+          <label class="radio-opt"><input type="radio" name="q9" value="Nem tervezünk változást"><span class="opt-label">➡️ Nem tervezünk változást</span></label>
+          <label class="radio-opt"><input type="radio" name="q9" value="Még nem döntöttük el"><span class="opt-label">🤔 Még nem döntöttük el</span></label>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(9,8)">← Vissza</button>
+          <span class="step-counter">9 / 12</span>
+          <button class="btn-next" onclick="goNext(9,10)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q10 Csapat -->
+  <div class="step" id="step10">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">10. kérdés</div>
+        <h2>Hány fős a csapatotok?</h2>
+      </div>
+      <div class="step-body">
+        <div class="radio-grid">
+          <label class="radio-opt"><input type="radio" name="q10" value="1–5 fő"><span class="opt-label">👤 1–5 fő</span></label>
+          <label class="radio-opt"><input type="radio" name="q10" value="6–20 fő"><span class="opt-label">👥 6–20 fő</span></label>
+          <label class="radio-opt"><input type="radio" name="q10" value="20+ fő"><span class="opt-label">🏢 20+ fő</span></label>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(10,9)">← Vissza</button>
+          <span class="step-counter">10 / 12</span>
+          <button class="btn-next" onclick="goNext(10,11)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q11 Digitális tapasztalat -->
+  <div class="step" id="step11">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">11. kérdés</div>
+        <h2>Milyen tapasztalatotok van digitális eszközök bevezetésével?</h2>
+      </div>
+      <div class="step-body">
+        <div class="radio-grid">
+          <label class="radio-opt"><input type="radio" name="q11" value="Rendszeresen bevezetünk új eszközöket"><span class="opt-label">✅ Rendszeresen bevezetünk új eszközöket</span></label>
+          <label class="radio-opt"><input type="radio" name="q11" value="Próbáltunk már, vegyes eredménnyel"><span class="opt-label">🤔 Próbáltunk már, de nem mindig vált be</span></label>
+          <label class="radio-opt"><input type="radio" name="q11" value="Inkább a bevált megoldásokat részesítjük előnyben"><span class="opt-label">🔒 Inkább a bevált megoldásokat részesítjük előnyben</span></label>
+          <label class="radio-opt"><input type="radio" name="q11" value="Még nem nagyon próbáltunk újat"><span class="opt-label">❓ Még nem nagyon próbáltunk újat</span></label>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(11,10)">← Vissza</button>
+          <span class="step-counter">11 / 12</span>
+          <button class="btn-next" onclick="goNext(11,12)">Következő →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q12 Lead form -->
+  <div class="step" id="step12">
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">Utolsó lépés</div>
+        <h2>Add meg az adataidat az eredményhez!</h2>
+        <p>A felmérés eredményét és a személyre szabott javaslatot hamarosan elküldjük.</p>
+      </div>
+      <div class="step-body">
+        <div class="input-group">
+          <label>Neved *</label>
+          <input type="text" id="fname" placeholder="pl. Kovács János">
+        </div>
+        <div class="input-group">
+          <label>Email cím *</label>
+          <input type="email" id="femail" placeholder="pl. kovacs@cegnev.hu">
+        </div>
+        <div class="input-group">
+          <label>Telefonszám *</label>
+          <input type="tel" id="fphone" placeholder="pl. +36 30 123 4567">
+          <div class="input-hint">Ezen a számon vesszük fel veled a kapcsolatot.</div>
+        </div>
+        <div class="input-group">
+          <label>Cégnév</label>
+          <input type="text" id="fcompany" placeholder="pl. Példa Kft.">
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goPrev(12,11)">← Vissza</button>
+          <span class="step-counter">12 / 12</span>
+          <button class="btn-next" onclick="submitForm()">Eredmény megmutatása →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p style="color:var(--gray);font-size:.9rem">Elemezzük a válaszaidat...</p>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div style="font-size:2.4rem;margin-bottom:10px">📊</div>
+      <h2>A felmérés eredménye</h2>
+      <p>Az adatokat elküldtük – hamarosan felvesszük veled a kapcsolatot.</p>
+    </div>
+    <div class="result-body" id="resultBody"></div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2025 <span>RG-STÚDIÓ</span> Kft. | <a href="https://rgstudio.hu">rgstudio.hu</a> | Minden jog fenntartva</p>
+</footer>
+
+<script>
+const FORMSPREE_ID = 'mnjroeop';
+const HOURLY_RATE = 5000;
+const answers = {};
+const timeHours = {};
+
+// Checkbox visual
+document.querySelectorAll('.opt input[type=checkbox]').forEach(cb=>{
+  cb.addEventListener('change',function(){
+    this.closest('.opt').classList.toggle('selected',this.checked);
+  });
+});
+// Radio visual
+document.querySelectorAll('.radio-opt input[type=radio]').forEach(r=>{
+  r.addEventListener('change',function(){
+    document.querySelectorAll(`input[name="${this.name}"]`).forEach(x=>{
+      x.closest('.radio-opt').classList.remove('selected');
+    });
+    this.closest('.radio-opt').classList.add('selected');
+  });
+});
+
+function updateProgress(step){
+  const pct=Math.round((step/12)*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressText').textContent=step+'. kérdés / 12';
+  document.getElementById('progressPct').textContent=pct+'%';
+}
+
+function selectScale(el,qid,val){
+  document.querySelectorAll('#'+qid+'scale .scale-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  answers[qid]=val;
+}
+
+function selectTime(el,qid,val,hrs){
+  document.querySelectorAll('#'+qid+'t .time-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  answers[qid]=val;
+  timeHours[qid]=hrs;
+  const costEl=document.getElementById(qid+'cost');
+  if(hrs===0){
+    costEl.innerHTML='✅ Ezen a területen nem jelent problémát az időráfordítás.';
+  } else {
+    const weekly=hrs*HOURLY_RATE;
+    const yearly=weekly*52;
+    costEl.innerHTML=`Heti <strong>${hrs} óra</strong> × ${HOURLY_RATE.toLocaleString('hu-HU')} Ft = <strong>${weekly.toLocaleString('hu-HU')} Ft/hét</strong> &nbsp;|&nbsp; Évente: <strong>${yearly.toLocaleString('hu-HU')} Ft</strong>`;
+  }
+}
+
+function goNext(cur,next){
+  if(cur===1){
+    const checked=[...document.querySelectorAll('#q1opts input:checked')].map(c=>c.value);
+    answers.q1=checked.length?checked.join(', '):'Nem jelölt be semmit';
+  }
+  if(cur===2&&!answers.q2){alert('Kérjük értékeld a munkafolyamataitokat!');return;}
+  if(cur===3){const r=document.querySelector('input[name="q3"]:checked');if(!r){alert('Kérjük válassz!');return;}answers.q3=r.value;}
+  if([4,5,6,7,8].includes(cur)&&!answers['q'+cur]){alert('Kérjük válassz egy lehetőséget!');return;}
+  if([9,10,11].includes(cur)){const r=document.querySelector(`input[name="q${cur}"]:checked`);if(!r){alert('Kérjük válassz!');return;}answers['q'+cur]=r.value;}
+  document.getElementById('step'+cur).classList.remove('active');
+  document.getElementById('step'+next).classList.add('active');
+  updateProgress(next);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goPrev(cur,prev){
+  document.getElementById('step'+cur).classList.remove('active');
+  document.getElementById('step'+prev).classList.add('active');
+  updateProgress(prev);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function calcResults(){
+  const areaMap={
+    q4:{name:'Értékesítés & kommunikáció',desc:'Automatizált ajánlatkészítés és email generálás – az ajánlatkérésből percek alatt kész, személyre szabott árajánlat.'},
+    q5:{name:'Ügyfélszolgálat',desc:'Intelligens válaszsablonok és automatizált tájékoztatás – az ismétlődő kérdések nagy része emberi beavatkozás nélkül megválaszolható.'},
+    q6:{name:'Marketing & tartalom',desc:'Hirdetési szövegek, posztok és kampányanyagok gyors elkészítése – nagyobb hatékonyság, több variáció, kevesebb munkaidő.'},
+    q7:{name:'Adminisztráció',desc:'Ismétlődő folyamatok automatizálása – a manuális adatrögzítés és koordináció megszüntetése rendszerintegrációval.'},
+    q8:{name:'Riportálás & elemzés',desc:'Automatikus adatgyűjtés és riport-összeállítás – az adatok mindig naprakészek, emberi munkaidő nélkül.'}
+  };
+  let totalHrs=0;
+  const critical=[],other=[];
+  Object.keys(areaMap).forEach(q=>{
+    const h=timeHours[q]||0;
+    totalHrs+=h;
+    if(h>=6) critical.push({...areaMap[q],hours:answers[q],h});
+    else if(h>=3) other.push({...areaMap[q],hours:answers[q],h});
+  });
+  return{totalHrs,critical,other};
+}
+
+async function submitForm(){
+  const name=document.getElementById('fname').value.trim();
+  const email=document.getElementById('femail').value.trim();
+  const phone=document.getElementById('fphone').value.trim();
+  const company=document.getElementById('fcompany').value.trim();
+  if(!name||!email||!phone){alert('Kérjük add meg a neved, email címed és telefonszámod!');return;}
+  const r11=document.querySelector('input[name="q11"]:checked');
+  if(r11) answers.q11=r11.value;
+
+  document.getElementById('step12').classList.remove('active');
+  document.getElementById('loading').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  const{totalHrs,critical,other}=calcResults();
+  const yearlyCost=(totalHrs*HOURLY_RATE*52).toLocaleString('hu-HU');
+  const weeklyCost=(totalHrs*HOURLY_RATE).toLocaleString('hu-HU');
+  const monthlyCost=(totalHrs*HOURLY_RATE*4).toLocaleString('hu-HU');
+
+  let html='';
+  if(totalHrs===0){
+    html+=`<div class="no-issue-box"><h3>✅ Látszólag nincsenek kritikus problémák</h3><p>A válaszaid alapján a csapatotok jelenleg nem tölt sok időt manuális feladatokkal. Ahogy a cég növekszik, ezek az igények megjelenhetnek – érdemes már most felkészülni.</p></div>`;
+  } else {
+    html+=`<div class="cost-box">
+      <h3>A csapatotok heti ennyi időt tölt automatizálható feladatokkal:</h3>
+      <div class="cost-big">${totalHrs}+ óra / hét</div>
+      <div class="cost-sub">Ez évente hozzávetőlegesen <strong>${yearlyCost} Ft</strong> értékű munkaidőt jelent<br><span style="font-size:.75rem">(${HOURLY_RATE.toLocaleString('hu-HU')} Ft/óra átlagos bérköltséggel számolva)</span></div>
+      <div class="cost-breakdown">
+        <div class="cost-item"><strong>${weeklyCost} Ft</strong><span>hetente</span></div>
+        <div class="cost-item"><strong>${monthlyCost} Ft</strong><span>havonta</span></div>
+        <div class="cost-item"><strong>${yearlyCost} Ft</strong><span>évente</span></div>
+      </div>
+    </div>`;
+  }
+  if(critical.length>0){
+    html+=`<div class="areas-title">🔴 Kiemelt fejlesztési területek</div>`;
+    critical.forEach(a=>{html+=`<div class="area-item"><h4>${a.name} <span style="font-size:.75rem;font-weight:400;color:var(--gray)">(${a.hours})</span></h4><p>${a.desc}</p></div>`;});
+  }
+  if(other.length>0){
+    html+=`<div class="areas-title" style="margin-top:16px">🟡 Fejleszthető területek</div>`;
+    other.forEach(a=>{html+=`<div class="area-item secondary"><h4>${a.name} <span style="font-size:.75rem;font-weight:400;color:var(--gray)">(${a.hours})</span></h4><p>${a.desc}</p></div>`;});
+  }
+  html+=`<hr class="result-divider">
+  <div class="cta-box">
+    <h3>Mi a következő lépés?</h3>
+    <p>Az RG-STÚDIÓ csapata hamarosan felveszi veled a kapcsolatot – megmutatjuk konkrétan mit és hogyan lehet automatizálni a te vállalkozásodban.</p>
+    <a href="https://rgstudio.hu" target="_blank">Tudj meg többet az RG-STÚDIÓRÓL →</a>
+  </div>`;
+
+  const emailContent=`VÁLLALATI FOLYAMAT AUDIT – ÚJ KITÖLTÉS\n\nNév: ${name}\nEmail: ${email}\nTelefon: ${phone}\nCég: ${company||'–'}\n\nElégedettség: ${answers.q2||'–'}\nFő akadály: ${answers.q3||'–'}\nNövekedési terv: ${answers.q9||'–'}\nCsapat mérete: ${answers.q10||'–'}\nDigitális tapasztalat: ${answers.q11||'–'}\nHasznált eszközök: ${answers.q1||'–'}\n\nIdőráfordítás:\n- Értékesítés: ${answers.q4||'–'} (${timeHours.q4||0} óra)\n- Ügyfélszolgálat: ${answers.q5||'–'} (${timeHours.q5||0} óra)\n- Marketing: ${answers.q6||'–'} (${timeHours.q6||0} óra)\n- Adminisztráció: ${answers.q7||'–'} (${timeHours.q7||0} óra)\n- Riportálás: ${answers.q8||'–'} (${timeHours.q8||0} óra)\n\nÖsszesen: ${totalHrs}+ óra/hét\nÉves költség: ${yearlyCost} Ft\nKiemelt területek: ${critical.map(a=>a.name).join(', ')||'–'}\nFejleszthető területek: ${other.map(a=>a.name).join(', ')||'–'}`;
+
+  try{
+    await fetch(`https://formspree.io/f/${FORMSPREE_ID}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({name,email,phone,company,message:emailContent})
+    });
+  }catch(e){console.log('Formspree error',e);}
+
+  document.getElementById('loading').style.display='none';
+  document.getElementById('resultBody').innerHTML=html;
+  document.getElementById('resultCard').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
